@@ -22,13 +22,16 @@
   if (!window.fetch) { clearTimeout(timer); go(PUBLIC); }
   else fetch(TAILNET + "/static/ds/favicon.svg", { mode: "no-cors", cache: "no-store", signal: ctl ? ctl.signal : undefined })
     .then(function () { clearTimeout(timer); go(TAILNET); }, function () { clearTimeout(timer); go(PUBLIC); });
+  // The "has moved" text stays hidden while the check runs, so a device that is sent on straight away never sees it.
+  setTimeout(function () { if (!gone && document.body) document.body.style.visibility = "visible"; }, 3000);
 </script>
 <!-- Backstop for clients that skip or block the script above. The 6s delay lets the script win first (it keeps the
      deep-link path and picks the faster address, and its check can take up to 4s); a 0s refresh could fire before it and send everyone to the home page.
      Plain no-JS browsers get the immediate version below. -->
 <meta http-equiv="refresh" content="6; url=https://bens-macbook-pro.tailde6603.ts.net/">
 <noscript><meta http-equiv="refresh" content="0; url=https://bens-macbook-pro.tailde6603.ts.net/"></noscript>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:20vh auto;padding:0 1rem;color:#24292f}</style>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:20vh auto;padding:0 1rem;color:#24292f;visibility:hidden}</style>
+<noscript><style>body{visibility:visible}</style></noscript>
 </head>
 <body>
 <p>BBradz has moved to <a href="https://bens-macbook-pro.tailde6603.ts.net/">bens-macbook-pro.tailde6603.ts.net</a>.</p>
