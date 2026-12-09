@@ -19,9 +19,13 @@
   // tailnet takes about a second to open, so a request is given up on only after 4 s. (probe.html shows what this check finds on a device.)
   var ctl = typeof AbortController === "function" ? new AbortController() : null;
   var timer = setTimeout(function () { if (ctl) ctl.abort(); go(PUBLIC); }, 4000);
-  if (!window.fetch) { clearTimeout(timer); go(PUBLIC); }
-  else fetch(TAILNET + "/static/ds/favicon.svg", { mode: "no-cors", cache: "no-store", signal: ctl ? ctl.signal : undefined })
-    .then(function () { clearTimeout(timer); go(TAILNET); }, function () { clearTimeout(timer); go(PUBLIC); });
+  // Asked two ways at once (a script request and an image request: a browser can treat them differently); the first to be answered wins,
+  // and only if both fail does the device go to the public address.
+  var failed = 0, probe = TAILNET + "/static/ds/favicon.svg?" + Math.random();
+  function win() { clearTimeout(timer); go(TAILNET); }
+  function lose() { if (++failed === 2) { clearTimeout(timer); go(PUBLIC); } }
+  if (window.fetch) fetch(probe, { mode: "no-cors", cache: "no-store", signal: ctl ? ctl.signal : undefined }).then(win, lose); else lose();
+  var img = new Image(); img.onload = win; img.onerror = lose; img.src = probe + "&i=1";
   // The "has moved" text stays hidden while the check runs, so a device that is sent on straight away never sees it.
   setTimeout(function () { if (!gone && document.body) document.body.style.visibility = "visible"; }, 3000);
 </script>
