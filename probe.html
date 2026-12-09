@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Where would this device be sent?</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:34rem;margin:8vh auto;padding:0 1rem;color:#24292f} p{margin:.4rem 0}</style>
+</head>
+<body>
+<h1>Where would this device be sent?</h1>
+<p>This page runs the same check as bbradz.github.io, shows what it finds, and goes nowhere.</p>
+<div id="out"></div>
+<script>
+  var PUBLIC = "https://bens-macbook-pro.tailde6603.ts.net", TAILNET = PUBLIC + ":8443", out = document.getElementById("out");
+  function say(text) { out.appendChild(document.createElement("p")).textContent = text; }
+  function check(name, base, limit) {
+    var t0 = Date.now(), ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, limit);
+    return fetch(base + "/static/ds/favicon.svg?" + Math.random(), { mode: "no-cors", cache: "no-store", signal: ctl ? ctl.signal : undefined })
+      .then(function () { clearTimeout(timer); say(name + ": answered in " + (Date.now() - t0) + " ms"); return true; },
+            function (e) { clearTimeout(timer); say(name + ": no answer after " + (Date.now() - t0) + " ms (" + e + ")"); return false; });
+  }
+  say("Page: " + location.href);
+  check("Tailnet address (" + TAILNET + ")", TAILNET, 4000).then(function (ok) {
+    say(ok ? "-> bbradz.github.io would send this device to the :8443 address." : "-> bbradz.github.io would send this device to the public address.");
+    return check("Public address (" + PUBLIC + ")", PUBLIC, 4000);
+  }).then(function () { say("Done. Send this to Claude if it surprised you."); });
+</script>
+</body>
+</html>
