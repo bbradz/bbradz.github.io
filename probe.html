@@ -22,17 +22,20 @@
       run(function () { finish(true); }, function (e) { finish(false, String(e)); });
     });
   }
-  var viaFetch = function (base) { return function (ok, no) { fetch(base + FILE + "?" + Math.random(), { mode: "no-cors", cache: "no-store" }).then(ok, no); }; };
-  var viaImage = function (base) { return function (ok, no) { var i = new Image(); i.onload = ok; i.onerror = function () { no("image error"); }; i.src = base + FILE + "?" + Math.random(); }; };
+  // each request carries a tag (pr=), so the server's side of it can be found in its log
+  var run = Date.now().toString(36);
+  var viaFetch = function (base, tag) { return function (ok, no) { fetch(base + FILE + "?pr=" + run + "-" + tag + "&r=" + Math.random(), { mode: "no-cors", cache: "no-store" }).then(ok, no); }; };
+  var viaImage = function (base, tag) { return function (ok, no) { var i = new Image(); i.onload = ok; i.onerror = function () { no("image error"); }; i.src = base + FILE + "?pr=" + run + "-" + tag + "&r=" + Math.random(); }; };
   say("Browser: " + navigator.userAgent);
   say("Page: " + location.href);
-  timed("1. tailnet address, fetch", viaFetch(TAILNET), 4000)
-    .then(function () { return timed("2. tailnet address, image", viaImage(TAILNET), 4000); })
-    .then(function () { return timed("3. public address, fetch (for comparison)", viaFetch(PUBLIC), 4000); })
-    .then(function () { return timed("4. public address, image (for comparison)", viaImage(PUBLIC), 4000); })
+  say("Run id: " + run + " (tell Claude this)");
+  timed("1. tailnet address, fetch", viaFetch(TAILNET, "1-tailnet-fetch"), 4000)
+    .then(function () { return timed("2. tailnet address, image", viaImage(TAILNET, "2-tailnet-image"), 4000); })
+    .then(function () { return timed("3. public address, fetch (for comparison)", viaFetch(PUBLIC, "3-public-fetch"), 4000); })
+    .then(function () { return timed("4. public address, image (for comparison)", viaImage(PUBLIC, "4-public-image"), 4000); })
     .then(function () {
       say("Now tap each link and say what you see (a small shape = it works):");
-      [TAILNET, PUBLIC].forEach(function (b) { var p = out.appendChild(document.createElement("p")), a = p.appendChild(document.createElement("a")); a.href = b + FILE; a.textContent = b + FILE; });
+      [TAILNET, PUBLIC].forEach(function (b) { var p = out.appendChild(document.createElement("p")), a = p.appendChild(document.createElement("a")); a.href = b + FILE + "?pr=" + run + (b === TAILNET ? "-link-tailnet" : "-link-public"); a.textContent = b + FILE; });
       say("Done. Send this whole page to Claude.");
     });
 </script>
